@@ -8,6 +8,7 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(googletest)
 
+set(INSTALL_GTEST OFF CACHE BOOL "Disable GoogleTest installation" FORCE)
 
 add_executable(test_algorithms
     test_algorithms_normalize.cpp

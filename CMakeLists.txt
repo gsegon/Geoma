@@ -9,9 +9,13 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # Build options
 option(BUILD_TESTING "Enable building tests" OFF)
 
+
 # Add source
 add_subdirectory(src)
 
 # Add example
 add_subdirectory(example)
+
+# Add install and package
+add_subdirectory(cmake)
 

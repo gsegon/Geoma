@@ -1,10 +1,16 @@
 add_library(geoma INTERFACE)
-target_sources(geoma INTERFACE
-        include/geoma/geoma.h
-        include/geoma/algorithms.h
+target_sources(geoma
+        INTERFACE
+            FILE_SET HEADERS
+            BASE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/include"
+            FILES
+                include/geoma/algorithms.h
+                include/geoma/geoma.h
+        PRIVATE
+            # nothing
+
 )
 
-target_include_directories(geoma INTERFACE include)
 
 # Treat all enabled warnings as errors.
 set_target_properties(geoma PROPERTIES
