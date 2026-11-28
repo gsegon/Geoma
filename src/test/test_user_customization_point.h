@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Gordan Segon
+// SPDX-License-Identifier: MIT
+
 #ifndef GEOMA_TEST_PRIMITIVE_TYPES_H
 #define GEOMA_TEST_PRIMITIVE_TYPES_H
 

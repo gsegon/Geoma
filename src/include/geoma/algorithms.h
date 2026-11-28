@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Gordan Segon
+// SPDX-License-Identifier: MIT
+
 #ifndef GEOMA_ALGORITHMS_H
 #define GEOMA_ALGORITHMS_H
 #include <algorithm>

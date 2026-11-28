@@ -1,4 +1,7 @@
 
+// SPDX-FileCopyrightText: 2026 Gordan Segon
+// SPDX-License-Identifier: MIT
+
 #include "geoma/geoma.h"
 #include "test_user_customization_point.h"
 

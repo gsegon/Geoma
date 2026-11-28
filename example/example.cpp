@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Gordan Segon
+// SPDX-License-Identifier: MIT
+
 #include "geoma-cp.h"
 
 #include <iostream>
