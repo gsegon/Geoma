@@ -93,8 +93,8 @@ TEST(TestAlgorithms, canonicalize_04)
       std::size_t const line  = i % num_non_colinear_segments;
       std::size_t const index = i / num_non_colinear_segments;
 
-      double const x = static_cast<double>(index);
-      double const y = static_cast<double>(line);
+      auto const x = static_cast<double>(index);
+      auto const y = static_cast<double>(line);
 
       segments.emplace_back(Segment{{x, y}, {x + 1.0, y}});
     }

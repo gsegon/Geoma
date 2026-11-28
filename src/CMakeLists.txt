@@ -6,17 +6,27 @@ target_sources(geoma INTERFACE
 
 target_include_directories(geoma INTERFACE include)
 
-if (BUILD_TESTING)
-    include(CTest)
+# Treat all enabled warnings as errors.
+set_target_properties(geoma PROPERTIES
+        COMPILE_WARNING_AS_ERROR ON
+)
 
-    include(FetchContent)
-    FetchContent_Declare(
-            googletest
-            URL https://github.com/google/googletest/archive/refs/tags/v1.18.0.zip
+# Enable additional warnings.
+if(MSVC)
+    target_compile_options(geoma INTERFACE
+            /W4
     )
+elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(geoma INTERFACE
+            -Wall
+            -Wextra
+            -Wpedantic
+            -Wconversion
+            -Wsign-conversion
+            -Wshadow
+    )
+endif()
 
-    FetchContent_MakeAvailable(googletest)
-
-
+if (BUILD_TESTING)
     add_subdirectory(test)
 endif ()

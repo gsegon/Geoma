@@ -548,10 +548,11 @@ namespace geoma
           // fully ordered and also all elements before mid are less then or
           // equal to elements after n-th, as given by the predicate. Complexity
           // should be O(n), so O(n log(n)) for recursive call.
+          using diff_t = decltype(order)::difference_type;
           std::nth_element(
-            order.begin() + begin, // Beginning of range
-            order.begin() + mid,   // Position of the nth element
-            order.begin() + end,   // End of range
+            order.begin() + static_cast<diff_t>(begin), // Beginning of range
+            order.begin() + static_cast<diff_t>(mid),   // Position of the nth element
+            order.begin() + static_cast<diff_t>(end),   // End of range
 
             // Returns true if the center of bounding box `a` precedes
             // the center of bounding box `b` along the selected axis.

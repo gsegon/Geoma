@@ -73,7 +73,7 @@ TEST(TestAlgorithms, find_transform_03)
     {
       double const x      = static_cast<double>(i) * 7.0;
       double const y      = static_cast<double>(i) * 5.0;
-      double const length = static_cast<double>(i + 1);
+      auto const length   = static_cast<double>(i + 1);
 
       Segment segment{{x, y}, {x + length, y}};
 
