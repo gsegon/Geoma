@@ -9,50 +9,38 @@ set(PACKAGE_CONFIG_FILE
         "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}Config.cmake"
 )
 
-configure_package_config_file(
-        ${CMAKE_CURRENT_LIST_DIR}/Config.cmake.in
-        ${PACKAGE_CONFIG_FILE}
-        INSTALL_DESTINATION ${PACKAGE_INSTALL_DIR}
-)
-
-install(
-        TARGETS
-            geoma
-        EXPORT
-            ${PROJECT_NAME}Targets
-        ARCHIVE PUBLIC_HEADER DESTINATION
-            ${CMAKE_INSTALL_INCLUDEDIR}
-        INCLUDES DESTINATION
-            include
-        FILE_SET HEADERS DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
-)
-
-install(
-        EXPORT
-            ${PROJECT_NAME}Targets
-        DESTINATION
-            ${CMAKE_INSTALL_LIBDIR}/cmake
-        NAMESPACE
-            Geoma::
-)
-
-install(
-    FILES
-        "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}Config.cmake"
+set(PACKAGE_VERSION_FILE
         "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}ConfigVersion.cmake"
-    DESTINATION
-        ${CMAKE_INSTALL_LIBDIR}/cmake
 )
 
-
-
-
-set(INSTALL_CMAKE_DIR "lib/cmake/${PROJECT_NAME}")
-
-set(LIB_INSTALL_DIR ${CMAKE_INSTALL_LIBDIR})
-
+configure_package_config_file(
+        "${CMAKE_CURRENT_LIST_DIR}/Config.cmake.in"
+        "${PACKAGE_CONFIG_FILE}"
+        INSTALL_DESTINATION "${PACKAGE_INSTALL_DIR}"
+)
 
 write_basic_package_version_file(
-        "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}ConfigVersion.cmake"
-        COMPATIBILITY AnyNewerVersion
+        "${PACKAGE_VERSION_FILE}"
+        VERSION ${PROJECT_VERSION}
+        COMPATIBILITY SameMajorVersion
+        ARCH_INDEPENDENT
+)
+
+install(
+        TARGETS geoma
+        EXPORT ${PROJECT_NAME}Targets
+        FILE_SET HEADERS DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
+)
+
+install(
+        EXPORT ${PROJECT_NAME}Targets
+        NAMESPACE ${PROJECT_NAME}::
+        DESTINATION "${PACKAGE_INSTALL_DIR}"
+)
+
+install(
+        FILES
+        "${PACKAGE_CONFIG_FILE}"
+        "${PACKAGE_VERSION_FILE}"
+        DESTINATION "${PACKAGE_INSTALL_DIR}"
 )
