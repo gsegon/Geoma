@@ -37,6 +37,11 @@ namespace GEOMA_NAMESPACE {
 
 
 
+  /**
+   * PointLike concept.
+   *
+   * Must provide x(), y() and make(x, y).
+   */
   template <class T>
   concept PointLike = requires(T const& p, double x, double y) {
     { point_traits<T>::x(p) } -> std::convertible_to<double>;
