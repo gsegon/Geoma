@@ -8,7 +8,6 @@
 #include <deal.II/grid/tria.h>
 
 #include <iostream>
-#include <iterator>
 
 int
 main()
