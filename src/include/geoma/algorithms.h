@@ -15,12 +15,13 @@
 #include <vector>
 
 #ifndef GEOMA_NAMESPACE
-    #define GEOMA_NAMESPACE geoma
+#  define GEOMA_NAMESPACE geoma
 #endif
 
 
 
-namespace GEOMA_NAMESPACE {
+namespace GEOMA_NAMESPACE
+{
   // Public API - Start
 
   // User customization - Point
@@ -152,6 +153,36 @@ namespace GEOMA_NAMESPACE {
   canonicalize(std::span<S const>     segments,
                ToleranceConfig const& tolerance_config);
 
+  /**
+   * @overload
+   * @tparam S
+   * @param segments
+   * @param tolerance_config
+   * @return
+   */
+  template <SegmentLike S>
+  [[nodiscard]]
+  inline std::vector<S>
+  canonicalize(std::vector<S> const&  segments,
+               ToleranceConfig const& tolerance_config);
+
+
+  /**
+   * @overload
+   * @tparam I
+   * @tparam Sentinel
+   * @param first
+   * @param last
+   * @param tolerance_config
+   * @return
+   */
+  template <std::input_iterator I, std::sentinel_for<I> Sentinel>
+    requires SegmentLike<std::iter_value_t<I>>
+  [[nodiscard]]
+  inline std::vector<std::iter_value_t<I>>
+  canonicalize(I first, Sentinel last, ToleranceConfig const& tolerance_config);
+
+
 
   /**
    * Check if `target = transform(source)`.
@@ -228,10 +259,12 @@ namespace GEOMA_NAMESPACE {
     // normalize(std::vector<Segment>   segments,
     //           ToleranceConfig const& tolerance_config);
 
-    template <SegmentLike S>
+    template <std::input_iterator I, std::sentinel_for<I> Sentinel>
+      requires SegmentLike<std::iter_value_t<I>>
     [[nodiscard]]
-    std::vector<S>
-    canonicalize(std::span<S const>     segments,
+    inline std::vector<std::iter_value_t<I>>
+    canonicalize(I                      first,
+                 Sentinel               last,
                  ToleranceConfig const& tolerance_config);
 
 
@@ -262,13 +295,24 @@ namespace GEOMA_NAMESPACE {
 
   // Public API definitions - Start
 
+  template <std::input_iterator I, std::sentinel_for<I> Sentinel>
+    requires SegmentLike<std::iter_value_t<I>>
+  [[nodiscard]]
+  inline std::vector<std::iter_value_t<I>>
+  canonicalize(I first, Sentinel last, ToleranceConfig const& tolerance_config)
+  {
+    return implementation_vdev::canonicalize(std::move(first),
+                                             std::move(last),
+                                             tolerance_config);
+  }
+
   template <SegmentLike S>
   [[nodiscard]]
   inline std::vector<S>
   canonicalize(std::span<S const>     segments,
                ToleranceConfig const& tolerance_config)
   {
-    return implementation_vdev::canonicalize<S>(segments, tolerance_config);
+    return canonicalize(segments.begin(), segments.end(), tolerance_config);
   }
 
   template <SegmentLike S>
@@ -277,8 +321,9 @@ namespace GEOMA_NAMESPACE {
   canonicalize(std::vector<S> const&  segments,
                ToleranceConfig const& tolerance_config)
   {
-    return canonicalize<S>(std::span<S const>{segments}, tolerance_config);
+    return canonicalize(segments.begin(), segments.end(), tolerance_config);
   }
+
 
 
   template <SegmentLike S, TransformLike TR>
@@ -562,8 +607,9 @@ namespace GEOMA_NAMESPACE {
           using diff_t = decltype(order)::difference_type;
           std::nth_element(
             order.begin() + static_cast<diff_t>(begin), // Beginning of range
-            order.begin() + static_cast<diff_t>(mid),   // Position of the nth element
-            order.begin() + static_cast<diff_t>(end),   // End of range
+            order.begin() +
+              static_cast<diff_t>(mid), // Position of the nth element
+            order.begin() + static_cast<diff_t>(end), // End of range
 
             // Returns true if the center of bounding box `a` precedes
             // the center of bounding box `b` along the selected axis.
@@ -778,12 +824,13 @@ namespace GEOMA_NAMESPACE {
 
 
 
-    template <SegmentLike S>
+    template <std::input_iterator I, std::sentinel_for<I> Sentiel>
+      requires SegmentLike<std::iter_value_t<I>>
     [[nodiscard]]
-    std::vector<S>
-    canonicalize(std::span<S const>     segments,
-                 ToleranceConfig const& tolerance_config)
+    std::vector<std::iter_value_t<I>>
+    canonicalize(I first, Sentiel last, ToleranceConfig const& tolerance_config)
     {
+      using S  = std::iter_value_t<I>;
       using ST = segment_traits<S>;
       using P  = ST::point_type;
       using PT = point_traits<P>;
@@ -835,8 +882,10 @@ namespace GEOMA_NAMESPACE {
       std::unordered_map<LineKey, std::vector<Interval>, LineHash> groups;
 
       // Group segments by supporting line.
-      for (auto const& s : segments)
+      for (; first != last; ++first)
         {
+          auto const& s = *first;
+
           P const p1 = ST::p1(s);
           P const p2 = ST::p2(s);
 
@@ -994,11 +1043,9 @@ namespace GEOMA_NAMESPACE {
       using P  = ST::point_type;
       using PT = point_traits<P>;
 
-      auto const canonical_source =
-        implementation_vdev::canonicalize(source, tolerance_config);
+      auto const canonical_source = canonicalize(source, tolerance_config);
 
-      auto const canonical_target =
-        implementation_vdev::canonicalize(target, tolerance_config);
+      auto const canonical_target = canonicalize(target, tolerance_config);
 
       double const tol = tolerance_config.tolerance;
 
@@ -1208,6 +1255,6 @@ namespace GEOMA_NAMESPACE {
 
   } // namespace implementation_vdev
 
-}
+} // namespace GEOMA_NAMESPACE
 
 #endif // GEOMA_ALGORITHMS_H
