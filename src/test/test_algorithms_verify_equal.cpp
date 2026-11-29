@@ -26,7 +26,7 @@ TEST(TestAlgorithms, verify_equal_01)
   std::vector<Segment> target{{{5.0, 3.0}, {5.0, 6.0}},
                               {{5.0, 6.0}, {3.0, 6.0}}};
   auto                 result =
-    verify_equal<Segment, Transform>(source, target, transform, 1e-8);
+    verify_equal<Transform>(source, target, transform, 1e-8);
   EXPECT_TRUE(result);
 }
 

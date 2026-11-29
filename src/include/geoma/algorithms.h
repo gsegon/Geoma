@@ -219,7 +219,7 @@ namespace GEOMA_NAMESPACE
    * @param tol
    * @return
    */
-  template <SegmentLike S, TransformLike TR>
+  template <TransformLike TR, SegmentLike S>
   [[nodiscard]]
   bool
   verify_equal(std::span<S const> source,
@@ -238,7 +238,7 @@ namespace GEOMA_NAMESPACE
    * @param tolerance_config
    * @return
    */
-  template <SegmentLike S, TransformLike TR>
+  template <TransformLike TR, SegmentLike S>
   [[nodiscard]]
   std::optional<TR>
   find_transform(std::span<S const>     source,
@@ -255,7 +255,7 @@ namespace GEOMA_NAMESPACE
    * @param tolerance_config
    * @return
    */
-  template <SegmentLike S, TransformLike TR>
+  template <TransformLike TR, SegmentLike S>
   [[nodiscard]]
   std::optional<TR>
   find_transform(std::vector<S> const&  source,
@@ -269,7 +269,7 @@ namespace GEOMA_NAMESPACE
    * @param tol
    * @return
    */
-  template <SegmentLike S, TransformLike TR>
+  template <TransformLike TR, SegmentLike S>
   [[nodiscard]]
   inline bool
   has_rotational_symmetry(std::span<S const> segments, double tol);
@@ -299,7 +299,7 @@ namespace GEOMA_NAMESPACE
                    ToleranceConfig const& tolerance_config);
 
 
-    template <SegmentLike S, TransformLike TR>
+    template <TransformLike TR, SegmentLike S>
     [[nodiscard]]
     bool
     verify_equal(std::span<S const> source,
@@ -307,14 +307,14 @@ namespace GEOMA_NAMESPACE
                  TR const&          transform,
                  double             tol);
 
-    template <SegmentLike S, TransformLike TR>
+    template <TransformLike TR, SegmentLike S>
     [[nodiscard]]
     std::optional<TR>
     find_transform(std::span<S const>     source,
                    std::span<S const>     target,
                    ToleranceConfig const& tolerance_config);
 
-    template <SegmentLike S, TransformLike TR>
+    template <TransformLike TR, SegmentLike S>
     [[nodiscard]]
     inline bool
     has_rotational_symmetry(std::span<S const> segments, double tol);
@@ -376,7 +376,7 @@ namespace GEOMA_NAMESPACE
 
 
 
-  template <SegmentLike S, TransformLike TR>
+  template <TransformLike TR, SegmentLike S>
   [[nodiscard]]
   inline bool
   verify_equal(std::span<S const> source,
@@ -384,13 +384,13 @@ namespace GEOMA_NAMESPACE
                TR const&          transform,
                double             tol)
   {
-    return implementation_vdev::verify_equal<S, TR>(source,
+    return implementation_vdev::verify_equal<TR, S>(source,
                                                     target,
                                                     transform,
                                                     tol);
   }
 
-  template <SegmentLike S, TransformLike TR>
+  template <TransformLike TR, SegmentLike S>
   [[nodiscard]]
   inline bool
   verify_equal(std::vector<S> const& source,
@@ -398,51 +398,51 @@ namespace GEOMA_NAMESPACE
                TR const&             transform,
                double                tolerance)
   {
-    return verify_equal<S, TR>(std::span<S const>{source},
+    return verify_equal<TR, S>(std::span<S const>{source},
                                std::span<S const>{target},
                                transform,
                                tolerance);
   }
 
-  template <SegmentLike S, TransformLike TR>
+  template <TransformLike TR, SegmentLike S>
   [[nodiscard]]
   inline std::optional<TR>
   find_transform(std::span<S const>     source,
                  std::span<S const>     target,
                  ToleranceConfig const& tolerance_config)
   {
-    return implementation_vdev::find_transform<S, TR>(source,
+    return implementation_vdev::find_transform<TR, S>(source,
                                                       target,
                                                       tolerance_config);
   }
 
-  template <SegmentLike S, TransformLike TR>
+  template <TransformLike TR, SegmentLike S>
   [[nodiscard]]
   inline std::optional<TR>
   find_transform(std::vector<S> const&  source,
                  std::vector<S> const&  target,
                  ToleranceConfig const& tolerance_config)
   {
-    return find_transform<S, TR>(std::span<S const>{source},
+    return find_transform<TR, S>(std::span<S const>{source},
                                  std::span<S const>{target},
                                  tolerance_config);
   }
 
 
-  template <SegmentLike S, TransformLike TR>
+  template <TransformLike TR, SegmentLike S>
   [[nodiscard]]
   inline bool
   has_rotational_symmetry(std::span<S const> segments, double tol)
   {
-    return implementation_vdev::has_rotational_symmetry<S, TR>(segments, tol);
+    return implementation_vdev::has_rotational_symmetry<TR, S>(segments, tol);
   }
 
-  template <SegmentLike S, TransformLike TR>
+  template <TransformLike TR, SegmentLike S>
   [[nodiscard]]
   inline bool
   has_rotational_symmetry(std::vector<S> const& segments, double tol)
   {
-    return implementation_vdev::has_rotational_symmetry<S, TR>(
+    return implementation_vdev::has_rotational_symmetry<TR, S>(
       std::span<S const>{segments}, tol);
   }
 
@@ -1044,7 +1044,7 @@ namespace GEOMA_NAMESPACE
 
 
 
-    template <SegmentLike S, TransformLike TR>
+    template <TransformLike TR, SegmentLike S>
     [[nodiscard]]
     inline bool
     verify_equal(std::span<S const> source,
@@ -1091,7 +1091,7 @@ namespace GEOMA_NAMESPACE
     }
 
 
-    template <SegmentLike S, TransformLike TR>
+    template <TransformLike TR, SegmentLike S>
     [[nodiscard]]
     inline std::optional<TR>
     find_transform(std::span<S const>     source,
@@ -1192,7 +1192,7 @@ namespace GEOMA_NAMESPACE
       return std::nullopt;
     }
 
-    template <SegmentLike S, TransformLike TR>
+    template <TransformLike TR, SegmentLike S>
     [[nodiscard]]
     inline bool
     has_rotational_symmetry(std::span<S const> segments, double tol)

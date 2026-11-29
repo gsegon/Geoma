@@ -24,7 +24,7 @@ TEST(TestAlgorithms, has_rotational_symmetry_01)
                                 {{2.0, 2.0}, {0.0, 2.0}},
                                 {{0.0, 2.0}, {0.0, 0.0}}};
 
-  auto result = has_rotational_symmetry<Segment, Transform>(segments, 1e-8);
+  auto result = has_rotational_symmetry<Transform>(segments, 1e-8);
   EXPECT_TRUE(result);
 }
 
@@ -37,7 +37,7 @@ TEST(TestAlgorithms, has_rotational_symmetry_02)
                                 {{4.0, 0.0}, {1.0, 2.0}},
                                 {{1.0, 2.0}, {0.0, 0.0}}};
 
-  auto result = has_rotational_symmetry<Segment, Transform>(segments, 1e-8);
+  auto result = has_rotational_symmetry<Transform>(segments, 1e-8);
   EXPECT_FALSE(result);
 }
 
@@ -72,7 +72,7 @@ TEST(TestAlgorithms, has_rotational_symmetry_03)
   auto const start = std::chrono::steady_clock::now();
 
   bool const result =
-    has_rotational_symmetry<Segment, Transform>(segments, tol);
+    has_rotational_symmetry<Transform>(segments, tol);
 
   auto const elapsed =
     std::chrono::duration<double>(std::chrono::steady_clock::now() - start)

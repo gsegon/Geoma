@@ -15,8 +15,8 @@ main()
 {
   dealii::Triangulation<2> triangulation;
 
-  dealii::GridGenerator::hyper_cube(
-    triangulation, 0.0, 1.0, true);
+  dealii::GridGenerator::quarter_hyper_shell(
+    triangulation, {0, 0},0.5, 1, 64, true);
 
   triangulation.refine_global(3);
 
@@ -49,9 +49,13 @@ main()
   *faces_bd3.end(),
   tolerance_config);
 
-  std::cout << "Canonicalized segments: "
-            << segments_bd2.size() << '\n';
+  std::cout << "segments bd2: " << segments_bd2[0].p1 << " -> " << segments_bd2[0].p2 << "\n";
+  std::cout << "segments bd3: " << segments_bd3[0].p1 << " -> " << segments_bd3[0].p2 << "\n";
 
-   auto trans = geoma::implementation_vdev::find_transform<MyTypes::Segment, MyTypes::Transform>(segments_bd2, segments_bd3, {});
+   auto trans = geoma::find_transform<MyTypes::Transform>(segments_bd2, segments_bd3, {});
+
+  std::cout << "Angle: " << trans->angle << '\n';
+  std::cout << "Translation: " << trans->translation[0] << ", "
+            << trans->translation[1] << '\n';
 
 }

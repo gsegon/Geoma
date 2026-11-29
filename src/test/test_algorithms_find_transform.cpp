@@ -31,7 +31,7 @@ TEST(TestAlgorithms, find_transform_01)
   ToleranceConfig config{};
   config.tolerance = 1e-8;
 
-  auto result = find_transform<Segment, Transform>(source, target, config);
+  auto result = find_transform<Transform>(source, target, config);
 
   ASSERT_TRUE(result.has_value());
   EXPECT_TRUE(verify_equal(source, target, *result, config.tolerance));
@@ -48,7 +48,7 @@ TEST(TestAlgorithms, find_transform_02)
   ToleranceConfig config{};
   config.tolerance = 1e-8;
 
-  auto result = find_transform<Segment, Transform>(source, target, config);
+  auto result = find_transform<Transform>(source, target, config);
 
   EXPECT_FALSE(result.has_value());
 }
@@ -90,7 +90,7 @@ TEST(TestAlgorithms, find_transform_03)
   auto const start = std::chrono::steady_clock::now();
 
   auto const result =
-    find_transform<Segment, Transform>(source, target, config);
+    find_transform<Transform>(source, target, config);
 
   auto const elapsed =
     std::chrono::duration<double>(std::chrono::steady_clock::now() - start)
