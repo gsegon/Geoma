@@ -50,26 +50,37 @@ namespace GEOMA_NAMESPACE
     { point_traits<T>::make(x, y) } -> std::same_as<T>;
   };
 
+
+  /**
+   * SegmentViewLike concept.
+   *
+   * Must provide access to both endpoints of a segment.
+   * Does not require construction of a segment.
+   */
+  template <class T>
+  concept SegmentViewLike = requires(T const& s) {
+    typename segment_traits<T>::point_type;
+
+    requires PointLike<typename segment_traits<T>::point_type>;
+
+    {
+      segment_traits<T>::p1(s)
+    } -> std::convertible_to<typename segment_traits<T>::point_type>;
+
+    {
+      segment_traits<T>::p2(s)
+    } -> std::convertible_to<typename segment_traits<T>::point_type>;
+  };
+
   /**
    * SegmentLike concept.
    *
-   *
+   * Must provide access to both endpoints and allow
+   * construction of a segment from two points.
    */
   template <class T>
   concept SegmentLike =
-    requires(T const& s, typename segment_traits<T>::point_type p) {
-      typename segment_traits<T>::point_type;
-
-      requires PointLike<typename segment_traits<T>::point_type>;
-
-      {
-        segment_traits<T>::p1(s)
-      } -> std::convertible_to<typename segment_traits<T>::point_type>;
-
-      {
-        segment_traits<T>::p2(s)
-      } -> std::convertible_to<typename segment_traits<T>::point_type>;
-
+    SegmentViewLike<T> && requires(typename segment_traits<T>::point_type p) {
       { segment_traits<T>::make(p, p) } -> std::same_as<T>;
     };
 
@@ -114,6 +125,21 @@ namespace GEOMA_NAMESPACE
       // Check that the transform can be constructed from angle and point.
       { transform_traits<T>::make(angle, p) } -> std::same_as<T>;
     };
+
+
+  /**
+   * IteratorSentinel concept.
+   *
+   * Requires that an iterator can be compared against
+   * its end sentinel, without requiring the sentinel
+   * to be default-initializable.
+   */
+  template <class S, class I>
+  concept IteratorSentinel =
+    requires(I const& it, S const& end) {
+    { it != end } -> std::convertible_to<bool>;
+    };
+
 
   /**
    * Config parameters.
@@ -176,7 +202,7 @@ namespace GEOMA_NAMESPACE
    * @param tolerance_config
    * @return
    */
-  template <std::input_iterator I, std::sentinel_for<I> Sentinel>
+  template <std::input_iterator I, IteratorSentinel<I> Sentinel>
     requires SegmentLike<std::iter_value_t<I>>
   [[nodiscard]]
   inline std::vector<std::iter_value_t<I>>
@@ -259,13 +285,18 @@ namespace GEOMA_NAMESPACE
     // normalize(std::vector<Segment>   segments,
     //           ToleranceConfig const& tolerance_config);
 
-    template <std::input_iterator I, std::sentinel_for<I> Sentinel>
-      requires SegmentLike<std::iter_value_t<I>>
-    [[nodiscard]]
-    inline std::vector<std::iter_value_t<I>>
-    canonicalize(I                      first,
-                 Sentinel               last,
-                 ToleranceConfig const& tolerance_config);
+    template <SegmentLike SOut,
+            std::input_iterator I,
+            IteratorSentinel<I> Sentinel>
+    requires SegmentViewLike<std::iter_value_t<I>> &&
+             std::same_as<
+               typename segment_traits<std::iter_value_t<I>>::point_type,
+               typename segment_traits<SOut>::point_type>
+      [[nodiscard]]
+      inline std::vector<SOut>
+      canonicalize(I                      first,
+                   Sentinel               last,
+                   ToleranceConfig const& tolerance_config);
 
 
     template <SegmentLike S, TransformLike TR>
@@ -295,15 +326,34 @@ namespace GEOMA_NAMESPACE
 
   // Public API definitions - Start
 
-  template <std::input_iterator I, std::sentinel_for<I> Sentinel>
+  template <SegmentLike SOut,
+          std::input_iterator I,
+          IteratorSentinel<I> Sentinel>
+  requires SegmentViewLike<std::iter_value_t<I>> &&
+           std::same_as<
+             typename segment_traits<std::iter_value_t<I>>::point_type,
+             typename segment_traits<SOut>::point_type>
+    [[nodiscard]]
+    inline std::vector<SOut>
+    canonicalize(I                      first,
+                 Sentinel               last,
+                 ToleranceConfig const& tolerance_config)
+      {
+        return implementation_vdev::canonicalize<SOut>(
+          std::move(first), std::move(last), tolerance_config);
+      }
+
+
+  template <std::input_iterator I, IteratorSentinel<I> Sentinel>
     requires SegmentLike<std::iter_value_t<I>>
   [[nodiscard]]
   inline std::vector<std::iter_value_t<I>>
-  canonicalize(I first, Sentinel last, ToleranceConfig const& tolerance_config)
+  canonicalize(I                      first,
+               Sentinel               last,
+               ToleranceConfig const& tolerance_config)
   {
-    return implementation_vdev::canonicalize(std::move(first),
-                                             std::move(last),
-                                             tolerance_config);
+    return canonicalize<std::iter_value_t<I>>(
+      std::move(first), std::move(last), tolerance_config);
   }
 
   template <SegmentLike S>
@@ -312,7 +362,7 @@ namespace GEOMA_NAMESPACE
   canonicalize(std::span<S const>     segments,
                ToleranceConfig const& tolerance_config)
   {
-    return canonicalize(segments.begin(), segments.end(), tolerance_config);
+    return canonicalize<S>(segments.begin(), segments.end(), tolerance_config);
   }
 
   template <SegmentLike S>
@@ -321,7 +371,7 @@ namespace GEOMA_NAMESPACE
   canonicalize(std::vector<S> const&  segments,
                ToleranceConfig const& tolerance_config)
   {
-    return canonicalize(segments.begin(), segments.end(), tolerance_config);
+    return canonicalize<S>(segments.begin(), segments.end(), tolerance_config);
   }
 
 
@@ -460,10 +510,11 @@ namespace GEOMA_NAMESPACE
         double const c = std::cos(angle);
         double const s = std::sin(angle);
 
-        P const translation{.x = PT::x(target_p1) -
-                                 (c * PT::x(source_p1) - s * PT::y(source_p1)),
-                            .y = PT::y(target_p1) -
-                                 (s * PT::x(source_p1) + c * PT::y(source_p1))};
+        P const translation =
+          PT::make(PT::x(target_p1) -
+                     (c * PT::x(source_p1) - s * PT::y(source_p1)),
+                   PT::y(target_p1) -
+                     (s * PT::x(source_p1) + c * PT::y(source_p1)));
 
         return TRT::make(angle, translation);
       };
@@ -824,16 +875,24 @@ namespace GEOMA_NAMESPACE
 
 
 
-    template <std::input_iterator I, std::sentinel_for<I> Sentiel>
-      requires SegmentLike<std::iter_value_t<I>>
-    [[nodiscard]]
-    std::vector<std::iter_value_t<I>>
-    canonicalize(I first, Sentiel last, ToleranceConfig const& tolerance_config)
+    template <SegmentLike SOut,
+            std::input_iterator I,
+            IteratorSentinel<I> Sentinel>
+    requires SegmentViewLike<std::iter_value_t<I>> &&
+             std::same_as<
+               typename segment_traits<std::iter_value_t<I>>::point_type,
+               typename segment_traits<SOut>::point_type>
+      [[nodiscard]]
+      inline std::vector<SOut>
+      canonicalize(I                      first,
+                   Sentinel               last,
+                   ToleranceConfig const& tolerance_config)
     {
-      using S  = std::iter_value_t<I>;
-      using ST = segment_traits<S>;
-      using P  = ST::point_type;
-      using PT = point_traits<P>;
+      using SIn  = std::iter_value_t<I>;
+      using ST   = segment_traits<SIn>;
+      using OST  = segment_traits<SOut>;
+      using P    = ST::point_type;
+      using PT   = point_traits<P>;
 
       double const tol = tolerance_config.tolerance;
 
@@ -944,7 +1003,7 @@ namespace GEOMA_NAMESPACE
             }
         }
 
-      std::vector<S> result;
+      std::vector<SOut> result;
       result.reserve(groups.size());
 
       // Sort and merge intervals within each supporting line.
@@ -971,13 +1030,13 @@ namespace GEOMA_NAMESPACE
                 }
               else
                 {
-                  result.push_back(ST::make(merged.p_lo, merged.p_hi));
+                  result.push_back(OST::make(merged.p_lo, merged.p_hi));
 
                   merged = next;
                 }
             }
 
-          result.push_back(ST::make(merged.p_lo, merged.p_hi));
+          result.push_back(OST::make(merged.p_lo, merged.p_hi));
         }
 
       return result;

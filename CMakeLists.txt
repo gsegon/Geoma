@@ -14,7 +14,7 @@ option(BUILD_TESTING "Enable building tests" OFF)
 add_subdirectory(src)
 
 # Add example
-add_subdirectory(example)
+add_subdirectory(examples)
 
 # Add install and package
 add_subdirectory(cmake)
