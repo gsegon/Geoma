@@ -1,3 +1,7 @@
+
+set(GEOMA_NAMESPACE "geoma" CACHE STRING "Namespace used by Geoma")
+mark_as_advanced(GEOMA_NAMESPACE)
+
 add_library(geoma INTERFACE)
 target_sources(geoma
         INTERFACE
@@ -32,6 +36,12 @@ elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
             -Wshadow
     )
 endif()
+
+
+target_compile_definitions(geoma INTERFACE
+        GEOMA_NAMESPACE=${GEOMA_NAMESPACE}
+)
+
 
 if (BUILD_TESTING)
     add_subdirectory(test)

@@ -9,7 +9,7 @@
 #include <numbers>
 #include <vector>
 
-using namespace geoma;
+using namespace GEOMA_NAMESPACE;
 using namespace geoma_test;
 
 /**

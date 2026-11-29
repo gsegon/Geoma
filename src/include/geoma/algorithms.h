@@ -3,6 +3,7 @@
 
 #ifndef GEOMA_ALGORITHMS_H
 #define GEOMA_ALGORITHMS_H
+
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -13,8 +14,13 @@
 #include <unordered_map>
 #include <vector>
 
-namespace geoma
-{
+#ifndef GEOMA_NAMESPACE
+    #define GEOMA_NAMESPACE geoma
+#endif
+
+
+
+namespace GEOMA_NAMESPACE {
   // Public API - Start
 
   // User customization - Point
@@ -1197,6 +1203,6 @@ namespace geoma
 
   } // namespace implementation_vdev
 
-} // namespace geoma
+}
 
 #endif // GEOMA_ALGORITHMS_H

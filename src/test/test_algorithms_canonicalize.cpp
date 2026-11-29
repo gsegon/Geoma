@@ -7,7 +7,7 @@
 #include <gtest/gtest.h>
 
 
-using namespace geoma;
+using namespace GEOMA_NAMESPACE;
 using namespace geoma_test;
 
 

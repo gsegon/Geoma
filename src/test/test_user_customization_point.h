@@ -63,8 +63,8 @@ namespace geoma_test
 
 } // namespace geoma_test
 
-namespace geoma
-{
+namespace GEOMA_NAMESPACE{
+
 
 
   template <>
@@ -146,7 +146,7 @@ namespace geoma
     }
   };
 
-} // namespace geoma
+}
 
 
 
