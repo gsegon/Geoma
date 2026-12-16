@@ -940,10 +940,21 @@ namespace GEOMA_NAMESPACE
 
       std::unordered_map<LineKey, std::vector<Interval>, LineHash> groups;
 
+
+
       // Group segments by supporting line.
       for (; first != last; ++first)
         {
           auto const& s = *first;
+
+          // Check if the registered input segment has is_valid() implemented.
+          // If not, this conditional is not compiled at all.
+          // If it is, perform is_valid check on each input segment.
+          if constexpr (requires { ST::is_valid(s); })
+            {
+              if (!ST::is_valid(s))
+                throw std::invalid_argument("Invalid segment geometry");
+            }
 
           P const p1 = ST::p1(s);
           P const p2 = ST::p2(s);
