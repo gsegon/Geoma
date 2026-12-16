@@ -83,9 +83,7 @@ NamespaceIndentation: All
 
 PenaltyBreakBeforeFirstCallParameter: 90
 
-
-
-ReflowComments: true
+ReflowComments: Always
 CommentPragmas: '( \| |\*--|<li>|@ref | @p |@param |@name |@returns |@warning |@ingroup |@author |@date |@related |@relates |@relatesalso |@deprecated |@image |@return |@brief |@attention |@copydoc |@addtogroup |@todo |@tparam |@see |@note |@skip |@skipline |@until |@line |@dontinclude |@include)'
 
 QualifierAlignment: Right

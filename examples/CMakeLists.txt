@@ -1,2 +1,3 @@
 add_subdirectory(01_simple)
 add_subdirectory(02_dealii_integration)
+add_subdirectory(03_opencascade_integration)
