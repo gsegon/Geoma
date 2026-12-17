@@ -66,10 +66,6 @@ main()
 
   // Construct the quarter-annulus face.
   BRepBuilderAPI_MakeWire wire;
-  wire.Add(bd3);
-  wire.Add(outer);
-  wire.Add(bd2);
-  wire.Add(inner);
 
   auto const add_edge = [&](TopoDS_Edge const& edge, int const id)
   {

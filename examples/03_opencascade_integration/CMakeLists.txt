@@ -36,3 +36,15 @@ if(WIN32)
             VERBATIM
     )
 endif()
+
+add_executable(04_example_topology_history example_topology_history.cpp)
+target_link_libraries(04_example_topology_history PRIVATE geoma TKernel TKGeomBase TKBRep TKTopAlgo TKMesh TKBool)
+if(WIN32)
+    add_custom_command(TARGET 04_example_topology_history POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            $<TARGET_RUNTIME_DLLS:04_example_topology_history>
+            $<TARGET_FILE_DIR:04_example_topology_history>
+            COMMAND_EXPAND_LISTS
+            VERBATIM
+    )
+endif()
