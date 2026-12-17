@@ -45,16 +45,7 @@ main()
 {
   constexpr double r0 = 0.5;
   constexpr double r1 = 1.0;
-  constexpr double pi = std::numbers::pi_v<double>;
 
-  gp_Ax2 const axes(gp_Pnt(0, 0, 0), gp_Dir(0, 0, 1), gp_Dir(1, 0, 0));
-
-  // Circular boundaries
-  TopoDS_Edge inner =
-    BRepBuilderAPI_MakeEdge(gp_Circ(axes, r0), 0.0, pi / 2).Edge();
-
-  TopoDS_Edge outer =
-    BRepBuilderAPI_MakeEdge(gp_Circ(axes, r1), 0.0, pi / 2).Edge();
 
   // Radial boundaries
   TopoDS_Edge const bd2 =
@@ -63,14 +54,6 @@ main()
   TopoDS_Edge const bd3 =
     BRepBuilderAPI_MakeEdge(gp_Pnt(r0, 0, 0), gp_Pnt(r1, 0, 0)).Edge();
 
-  // Construct the quarter-annulus face.
-  BRepBuilderAPI_MakeWire wire;
-  wire.Add(bd3);
-  wire.Add(outer);
-  wire.Add(bd2);
-  wire.Add(inner);
-
-  TopoDS_Face const face = BRepBuilderAPI_MakeFace(wire.Wire(), true).Face();
 
   // Subdivide the radial boundaries.
   auto const edges_bd2 = subdivide(bd2, 15);
